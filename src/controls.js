@@ -100,6 +100,43 @@ function disposePrismMascots(perch) {
   perch.sleeping=false;
 }
 
+// Measure the visual top of the composer stack including all docks in
+// [data-slot="conversation.input.dock"] (todo, worktree, goal, queue), unwrapping display:contents.
+function measurePrismComposerTop(card) {
+  if (!card) return null;
+  const cardRect = card.getBoundingClientRect();
+  if (!cardRect.width || !cardRect.height) return null;
+  let minTop = cardRect.top;
+  const seat = card.closest('[data-composer-seat]');
+  if (!seat) return { cardTop: cardRect.top, stackTop: minTop, lift: 0 };
+
+  const consider = (el) => {
+    if (!el || el === card || el.contains(card) || card.contains(el)) return;
+    if (el.matches('.prism-home-seat, .prism-companions, .prism-composer-snowcap, [class*="_heroWorkspaceRow"]')) return;
+    const style = getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return;
+    if (style.display === 'contents') {
+      for (const child of el.children) consider(child);
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    if (r.height >= 12 && r.width >= 60 && r.top < cardRect.top - 2 && r.top >= cardRect.top - 480) {
+      if (r.top < minTop) minTop = r.top;
+    }
+  };
+
+  for (const dock of seat.querySelectorAll('[data-slot="conversation.input.dock"]')) consider(dock);
+  for (const qd of seat.querySelectorAll('[data-queue-dock]')) consider(qd);
+  for (let node = card; node && node !== seat; node = node.parentElement) {
+    const parent = node.parentElement;
+    if (!parent) break;
+    for (const el of parent.children) {
+      if (el !== node) consider(el);
+    }
+  }
+  return { cardTop: cardRect.top, stackTop: minTop, lift: Math.max(0, Math.round(cardRect.top - minTop)) };
+}
+
 function Mascots({root,mainPerch,options}) {
   const privatePerch=React.useMemo(()=>({}),[]);
   const main=root.parentElement?.parentElement?.matches('[data-slot="main.conversation"]');
@@ -130,7 +167,8 @@ function Mascots({root,mainPerch,options}) {
       const running=root.dataset.prismRunning==='true',hasError=root.dataset.prismError==='true';
       const session=root.dataset.conversationSession;
       const expanded=card.querySelector('button[aria-expanded="true"]');
-      const shown=!!expanded && !expanded.closest('[data-slot="conversation.input.model"]');
+      const overlayPopup=card.querySelector('[data-slot="conversation.input.overlay"] :is([role="listbox"],[role="menu"],[role="dialog"])');
+      const shown=(!!expanded && !expanded.closest('[data-slot="conversation.input.model"]')) || !!overlayPopup;
       perch.host.toggleAttribute('data-prism-peeking',shown);
       rig.setState({mascot:prefs.roster,streaming:running,hasError,camp:readCamp(),yieldMode:shown?'peek':'none',
         reducedMotion:!prefs.motion || prefersReducedMotion()});
@@ -141,44 +179,13 @@ function Mascots({root,mainPerch,options}) {
     }
     function syncLift() {
       if (!perch.host || !card) return;
-      const seat = card.closest('[data-composer-seat]');
-      if (!seat || root.dataset.contentPhase !== 'active') {
+      if (root.dataset.contentPhase !== 'active') {
         perch.host.style.setProperty('--prism-pet-lift', '0px');
         return;
       }
-      const cardRect = card.getBoundingClientRect();
-      if (!cardRect.width || !cardRect.height) return;
-      let minTop = cardRect.top;
-      // 1. DSH native queued-message dock ([data-queue-dock]) tucked behind the top of [data-composer-card]
-      const queueDock = seat.querySelector('[data-queue-dock]');
-      if (queueDock) {
-        const qr = queueDock.getBoundingClientRect();
-        if (qr.height > 4 && qr.top < minTop) minTop = qr.top;
-      }
-      // 2. Also check any visible overlay/tray inside [data-composer-overlay] or stacked above [data-composer-card]
-      for (const overlay of card.querySelectorAll(':scope > [data-composer-overlay]:not(.prism-composer-snowcap)')) {
-        const candidates = [overlay, ...overlay.querySelectorAll(':scope > *, :scope > [data-slot="conversation.input.overlay"] > *')];
-        for (const el of candidates) {
-          const r = el.getBoundingClientRect();
-          if (r.height >= 14 && r.width >= 80 && r.top < cardRect.top - 4 && r.top >= cardRect.top - 340) {
-            if (r.top < minTop) minTop = r.top;
-          }
-        }
-      }
-      for (let node = card; node && node !== seat; node = node.parentElement) {
-        const parent = node.parentElement;
-        if (!parent) break;
-        for (const el of parent.children) {
-          if (el === node || el === card || el.contains(card) || card.contains(el)) continue;
-          if (el.matches('.prism-home-seat, .prism-companions, .prism-composer-snowcap, [class*="_heroWorkspaceRow"]')) continue;
-          const r = el.getBoundingClientRect();
-          if (r.height >= 14 && r.width >= 80 && r.top < cardRect.top - 4 && r.top >= cardRect.top - 340) {
-            if (r.top < minTop) minTop = r.top;
-          }
-        }
-      }
-      const lift = Math.max(0, Math.round(cardRect.top - minTop));
-      perch.host.style.setProperty('--prism-pet-lift', lift + 'px');
+      const m = measurePrismComposerTop(card);
+      perch.host.style.setProperty('--prism-pet-lift', (m ? m.lift : 0) + 'px');
+      sync();
     }
     const modelObserver=new MutationObserver(()=>{sync();syncLift();});
     const overlayObserver=new MutationObserver(syncLift);

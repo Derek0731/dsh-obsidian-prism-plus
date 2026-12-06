@@ -129,9 +129,11 @@ function PrismSnow({ root, options }) {
       if (currentPhase === 'active' && activeCard) {
         const cardRect = activeCard.getBoundingClientRect();
         if (cardRect.width > 0 && cardRect.height > 0) {
+          const stackInfo = typeof measurePrismComposerTop === 'function' ? measurePrismComposerTop(activeCard) : null;
+          const topEdge = stackInfo ? stackInfo.stackTop : cardRect.top;
           const hasPets = options.roster !== 'off';
           const clearanceAboveCard = hasPets ? 58 : 14;
-          const bottom = Math.max(16, Math.round(rootRect.bottom - cardRect.top + clearanceAboveCard));
+          const bottom = Math.max(16, Math.round(rootRect.bottom - topEdge + clearanceAboveCard));
           const right = Math.max(14, Math.round(rootRect.right - cardRect.right + 2));
           setPillAnchor(prev => (prev.right === right && prev.bottom === bottom ? prev : { right, bottom }));
           return;
@@ -272,10 +274,9 @@ function PrismSnow({ root, options }) {
       }
       const card = root.querySelector('[data-composer-seat] [data-composer-card]');
       if (card) {
-        const cardRect = card.getBoundingClientRect();
-        meltLineY = cardRect.height > 0 && cardRect.top > rect.top + 80
-          ? Math.max(80, cardRect.top - rect.top + 2)
-          : height;
+        const stackInfo = typeof measurePrismComposerTop === 'function' ? measurePrismComposerTop(card) : null;
+        const topEdge = stackInfo ? stackInfo.stackTop : card.getBoundingClientRect().top;
+        meltLineY = topEdge > rect.top + 80 ? Math.max(80, topEdge - rect.top + 2) : height;
       } else {
         meltLineY = height;
       }
@@ -357,12 +358,13 @@ function PrismSnow({ root, options }) {
       const dt = lastNow ? Math.min(0.064, Math.max(0, (now - lastNow) / 1000)) : 0;
       lastNow = now;
       if (!reduced) elapsedSec += dt;
-      // Keep melt line synced with composer top edge on both Home and Conversation
+      // Keep melt line synced with composer/dock top edge on both Home and Conversation
       const card = root.querySelector('[data-composer-seat] [data-composer-card]');
       if (card) {
         const rootTop = root.getBoundingClientRect().top;
-        const cardTop = card.getBoundingClientRect().top;
-        meltLineY = cardTop > rootTop + 80 ? Math.max(80, cardTop - rootTop + 2) : height;
+        const stackInfo = typeof measurePrismComposerTop === 'function' ? measurePrismComposerTop(card) : null;
+        const topEdge = stackInfo ? stackInfo.stackTop : card.getBoundingClientRect().top;
+        meltLineY = topEdge > rootTop + 80 ? Math.max(80, topEdge - rootTop + 2) : height;
       } else {
         meltLineY = height;
       }
