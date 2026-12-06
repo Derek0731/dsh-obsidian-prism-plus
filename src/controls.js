@@ -65,7 +65,7 @@ function PrismComposerTelemetry({useProjection}) {
     const seat = hostRef.current?.closest('[data-composer-seat]');
     if (!seat) return;
     const read = () => {
-      const dock = seat.querySelector('[data-slot="conversation.composer.dock"]');
+      const dock = seat.querySelector('[data-composer-dock],[data-slot="conversation.composer.dock"]');
       if (!dock) return;
       const text = (dock.textContent || '').replace(/\s+/g, ' ').trim();
       const speedM = text.match(/(\d+(?:\.\d+)?)\s*tok\/s/i);
@@ -88,20 +88,21 @@ function PrismComposerTelemetry({useProjection}) {
     return () => obs.disconnect();
   }, []);
 
-  // Derive cache hit % and total tokens directly from tokenUsage projection as fallback/primary
+  // Compute exact cache hit % and total tokens directly from DSH's tokenUsage projection
   let cachePct = dockStats.cache;
   let totalTok = dockStats.total;
   if (usage && typeof usage === 'object') {
-    const readTok = Number(usage.cacheReadTokens ?? usage.cachedInputTokens ?? usage.cacheRead ?? 0);
-    const inputTok = Number(usage.inputTokens ?? usage.promptTokens ?? 0);
-    const writeTok = Number(usage.cacheWriteTokens ?? usage.cacheCreationInputTokens ?? 0);
-    const outputTok = Number(usage.outputTokens ?? usage.completionTokens ?? 0);
-    const denom = readTok + inputTok + writeTok;
-    if (!cachePct && denom > 0 && readTok > 0) {
-      cachePct = Math.round((readTok / denom) * 1000) / 10 + '%';
+    const uncached = Number(usage.uncachedInputTokens ?? usage.inputTokens ?? 0);
+    const cacheRead = Number(usage.cacheReadTokens ?? usage.cachedInputTokens ?? 0);
+    const cacheWrite = Number(usage.cacheWriteTokens ?? usage.cacheCreationInputTokens ?? 0);
+    const output = Number(usage.outputTokens ?? 0);
+    const billedInput = uncached + cacheRead + cacheWrite;
+    if (!cachePct && billedInput > 0) {
+      const pct = (cacheRead / billedInput) * 100;
+      cachePct = (pct >= 10 || pct === 0 ? Math.round(pct) : Math.round(pct * 10) / 10) + '%';
     }
-    if (!totalTok && (denom + outputTok) > 0) {
-      totalTok = formatPrismTokens(denom + outputTok);
+    if (!totalTok && (billedInput + output) > 0) {
+      totalTok = formatPrismTokens(billedInput + output);
     }
   }
 
@@ -110,7 +111,7 @@ function PrismComposerTelemetry({useProjection}) {
 
   const openDetails = (kind) => {
     const seat = hostRef.current?.closest('[data-composer-seat]');
-    const dock = seat?.querySelector('[data-slot="conversation.composer.dock"]');
+    const dock = seat?.querySelector('[data-composer-dock],[data-slot="conversation.composer.dock"]');
     if (!dock) return;
     const buttons = [...dock.querySelectorAll('button')];
     const target = kind === 'usage' ? (buttons[1] || buttons[0]) : buttons[0];
@@ -134,7 +135,7 @@ function PrismComposerTelemetry({useProjection}) {
     cachePct && h('button', {
       type: 'button', className: 'prism-tel-item prism-tel-cache', title: tooltip,
       onClick: () => openDetails('usage'),
-    }, h('span', { className: 'prism-tel-unit' }, '缓存'), h('strong', null, cachePct)),
+    }, h('span', { className: 'prism-tel-unit' }, '缓存命中'), h('strong', null, cachePct)),
     (speed || cachePct) && totalTok && h('span', { className: 'prism-tel-dot prism-tel-extra', 'aria-hidden': 'true' }, '·'),
     totalTok && h('button', {
       type: 'button', className: 'prism-tel-item prism-tel-extra', title: tooltip,

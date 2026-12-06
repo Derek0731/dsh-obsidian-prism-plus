@@ -4,7 +4,7 @@ html[data-prism-motion="true"]:not([data-prism-theme=host]) [data-content-phase=
 html[data-prism-theme]:not([data-prism-theme=host]) [data-conversation-content][data-content-phase="active"] {
   --dsh-composer-card-max-width: min(calc(100% - 44px), 960px);
 }
-html[data-prism-theme]:not([data-prism-theme=host]) [data-composer-seat] :is([data-slot="conversation.composer.dock"], div:has(> [data-slot="conversation.composer.dock"])) {
+html[data-prism-theme]:not([data-prism-theme=host]) [data-composer-seat] :is([data-composer-dock], [data-slot="conversation.composer.dock"], div:has(> [data-slot="conversation.composer.dock"])) {
   display: block !important;
   height: 0 !important;
   min-height: 0 !important;
