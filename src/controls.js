@@ -48,6 +48,105 @@ function PrismWaterColumn({pressure,running,reduced,theme,accent}) {
     h('div',{className:'prism-column-foot'},ratio === null ? '暂无读数' : running ? 'STREAMING' : 'IDLE'));
 }
 
+function formatPrismTokens(n) {
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K';
+  return String(Math.round(n));
+}
+
+function PrismComposerTelemetry({useProjection}) {
+  const usage = useProjection?.('tokenUsage');
+  const hostRef = React.useRef(null);
+  const [dockStats, setDockStats] = React.useState({ speed: '', cache: '', turns: '', total: '' });
+
+  React.useLayoutEffect(() => {
+    const seat = hostRef.current?.closest('[data-composer-seat]');
+    if (!seat) return;
+    const read = () => {
+      const dock = seat.querySelector('[data-slot="conversation.composer.dock"]');
+      if (!dock) return;
+      const text = (dock.textContent || '').replace(/\s+/g, ' ').trim();
+      const speedM = text.match(/(\d+(?:\.\d+)?)\s*tok\/s/i);
+      const cacheM = text.match(/(?:缓存命中|cache\s*hit)\s*(\d+(?:\.\d+)?%)/i);
+      const turnsM = text.match(/(\d+\s*轮(?:\s*\d+\s*步)?)/);
+      const totalM = text.match(/(\d+(?:\.\d+)?[KMB]?)\s*tok(?!\/s)/i);
+      setDockStats(prev => {
+        const next = {
+          speed: speedM ? speedM[1] : '',
+          cache: cacheM ? cacheM[1] : '',
+          turns: turnsM ? turnsM[1] : '',
+          total: totalM ? totalM[1] : '',
+        };
+        return (prev.speed === next.speed && prev.cache === next.cache && prev.turns === next.turns && prev.total === next.total) ? prev : next;
+      });
+    };
+    const obs = new MutationObserver(read);
+    obs.observe(seat, { childList: true, subtree: true, characterData: true });
+    read();
+    return () => obs.disconnect();
+  }, []);
+
+  // Derive cache hit % and total tokens directly from tokenUsage projection as fallback/primary
+  let cachePct = dockStats.cache;
+  let totalTok = dockStats.total;
+  if (usage && typeof usage === 'object') {
+    const readTok = Number(usage.cacheReadTokens ?? usage.cachedInputTokens ?? usage.cacheRead ?? 0);
+    const inputTok = Number(usage.inputTokens ?? usage.promptTokens ?? 0);
+    const writeTok = Number(usage.cacheWriteTokens ?? usage.cacheCreationInputTokens ?? 0);
+    const outputTok = Number(usage.outputTokens ?? usage.completionTokens ?? 0);
+    const denom = readTok + inputTok + writeTok;
+    if (!cachePct && denom > 0 && readTok > 0) {
+      cachePct = Math.round((readTok / denom) * 1000) / 10 + '%';
+    }
+    if (!totalTok && (denom + outputTok) > 0) {
+      totalTok = formatPrismTokens(denom + outputTok);
+    }
+  }
+
+  const speed = dockStats.speed;
+  const hasAny = Boolean(speed || cachePct || totalTok || dockStats.turns);
+
+  const openDetails = (kind) => {
+    const seat = hostRef.current?.closest('[data-composer-seat]');
+    const dock = seat?.querySelector('[data-slot="conversation.composer.dock"]');
+    if (!dock) return;
+    const buttons = [...dock.querySelectorAll('button')];
+    const target = kind === 'usage' ? (buttons[1] || buttons[0]) : buttons[0];
+    target?.click();
+  };
+
+  const tooltip = [
+    dockStats.turns,
+    speed && `${speed} tok/s`,
+    totalTok && `${totalTok} tok`,
+    cachePct && `缓存命中 ${cachePct}`,
+    '点击查看会话统计',
+  ].filter(Boolean).join(' · ');
+
+  return h('span', { ref: hostRef, className: 'prism-composer-telemetry', hidden: !hasAny },
+    speed && h('button', {
+      type: 'button', className: 'prism-tel-item prism-tel-speed', title: tooltip,
+      onClick: () => openDetails('activity'),
+    }, h('strong', null, speed), h('span', { className: 'prism-tel-unit' }, 'tok/s')),
+    speed && cachePct && h('span', { className: 'prism-tel-dot', 'aria-hidden': 'true' }, '·'),
+    cachePct && h('button', {
+      type: 'button', className: 'prism-tel-item prism-tel-cache', title: tooltip,
+      onClick: () => openDetails('usage'),
+    }, h('span', { className: 'prism-tel-unit' }, '缓存'), h('strong', null, cachePct)),
+    (speed || cachePct) && totalTok && h('span', { className: 'prism-tel-dot prism-tel-extra', 'aria-hidden': 'true' }, '·'),
+    totalTok && h('button', {
+      type: 'button', className: 'prism-tel-item prism-tel-extra', title: tooltip,
+      onClick: () => openDetails('usage'),
+    }, h('strong', null, totalTok), h('span', { className: 'prism-tel-unit' }, 'tok')),
+    !speed && !cachePct && !totalTok && dockStats.turns && h('button', {
+      type: 'button', className: 'prism-tel-item', title: tooltip,
+      onClick: () => openDetails('activity'),
+    }, h('span', { className: 'prism-tel-unit' }, dockStats.turns))
+  );
+}
+
 function Vial({pressure,running,reduced,theme}) {
   const {accent} = usePrefs();
   const button = React.useRef(null), panel = React.useRef(null);

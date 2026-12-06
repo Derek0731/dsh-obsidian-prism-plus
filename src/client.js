@@ -88,7 +88,9 @@ function Toolbar({useSession,useProjection,useChat,prismSession,directory,rename
 }
 function ContextVial({useProjection,useSession}){
   const p=usePrefs(),reduced=useReduced(),pressure=useProjection('contextPressure'),running=!!useSession(s=>s.running);
-  return p.vial?h(Vial,{pressure,running,reduced:reduced||!p.motion,theme:p.theme,accent:p.accent}):null;
+  return h(React.Fragment,null,
+    h(PrismComposerTelemetry,{useProjection}),
+    p.vial?h(Vial,{pressure,running,reduced:reduced||!p.motion,theme:p.theme,accent:p.accent}):null);
 }
 function apply(ctx) {
   const lastSession={current:null};
