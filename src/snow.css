@@ -1,0 +1,184 @@
+/* Seasonal snowfall, composer snow-cap, and dismiss pill styles for Obsidian-Prism4DSH, added 2026-12-05. GPL-3.0-only. */
+
+.prism-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+.prism-composer-snowcap {
+  position: absolute;
+  top: -6px;
+  left: 12px;
+  right: 12px;
+  height: 7px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 4;
+  opacity: 0.92;
+  filter: drop-shadow(0 1px 2px rgba(186, 220, 255, 0.16));
+}
+
+.prism-composer-snowcap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+html[data-ag-cs-theme="light"] .prism-composer-snowcap {
+  opacity: 0.98;
+  filter: drop-shadow(0 1px 1.5px rgba(37, 99, 235, 0.22));
+}
+
+.prism-hide-snow-btn,
+.prism-snow-undo-pill {
+  position: absolute;
+  z-index: 14;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(22, 23, 28, 0.88);
+  color: rgba(240, 243, 250, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  font: 500 12px/1 var(--font-sans, system-ui, -apple-system, sans-serif);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.prism-hide-snow-btn[hidden],
+.prism-snow-undo-pill[hidden] {
+  display: none !important;
+}
+
+.prism-hide-snow-btn {
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.prism-hide-snow-btn[data-visible="1"],
+.prism-hide-snow-btn:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.prism-hide-snow-btn:hover {
+  background: rgba(30, 32, 39, 0.95);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.prism-hide-snow-btn:active {
+  transform: scale(0.96);
+}
+
+.prism-hide-snow-btn:focus-visible {
+  outline: 2px solid var(--pr-accent, #60a5fa);
+  outline-offset: 2px;
+}
+
+.prism-hide-snow-close {
+  flex: none;
+  opacity: 0.78;
+  transition: opacity 150ms ease;
+}
+
+.prism-hide-snow-btn:hover .prism-hide-snow-close {
+  opacity: 1;
+}
+
+.prism-snow-undo-pill {
+  padding: 0 6px 0 12px;
+  gap: 8px;
+  color: rgba(226, 232, 244, 0.88);
+  animation: prism-snow-pill-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prism-snow-undo-action {
+  height: 20px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font: 500 11.5px/20px var(--font-sans, system-ui, sans-serif);
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.prism-snow-undo-action:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+html[data-ag-cs-theme="light"] .prism-hide-snow-btn,
+html[data-ag-cs-theme="light"] .prism-snow-undo-pill {
+  border-color: rgba(15, 23, 42, 0.13);
+  background: rgba(255, 255, 255, 0.90);
+  color: rgba(15, 23, 42, 0.86);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-ag-cs-theme="light"] .prism-hide-snow-btn:hover {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(15, 23, 42, 0.24);
+  color: #0f172a;
+}
+
+html[data-ag-cs-theme="light"] .prism-snow-undo-action {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+html[data-ag-cs-theme="light"] .prism-snow-undo-action:hover {
+  background: rgba(15, 23, 42, 0.15);
+}
+
+@keyframes prism-snow-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-hide-snow-btn {
+    transition: opacity 120ms linear;
+    transform: none !important;
+  }
+  .prism-snow-undo-pill {
+    animation: none;
+  }
+}
+
+html[data-prism-motion="false"] .prism-hide-snow-btn {
+  transition: opacity 120ms linear;
+  transform: none !important;
+}
+
+html[data-prism-motion="false"] .prism-snow-undo-pill {
+  animation: none;
+}
