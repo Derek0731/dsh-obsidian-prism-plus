@@ -102,6 +102,7 @@ function apply(ctx) {
   },'Prism: composer pets');
   registerPrismInspector(ctx);
   ctx.effect(()=>installAppearance(ctx),'Prism: interface');
+  ctx.effect(()=>installPrismSidebarManager(),'Prism: sidebar session manager');
   const register=(name,component,extra={})=>ctx.slots.inject(name,()=>ctx.slots.register({
     name,id:'dsh-obsidian-prism/'+name,order:45,...extra
   },component));

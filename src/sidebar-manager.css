@@ -1,0 +1,269 @@
+/* Smoked Obsidian Sidebar Session View Manager Popover (2026-12-07). GPL-3.0-only. */
+
+/* Suppress host view-options menu flash while proxying native group/order/archive state */
+html[data-prism-sb-proxy="1"] [role="menu"]:not(.prism-context):not(.prism-sb-popover) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.prism-sb-popover {
+  position: fixed;
+  z-index: 9999;
+  width: 268px;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(180deg, rgba(26, 28, 35, 0.96), rgba(18, 20, 26, 0.98));
+  color: #f3f4f6;
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  user-select: none;
+  box-sizing: border-box;
+  animation: prism-sb-pop 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes prism-sb-pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.prism-sb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.prism-sb-sep {
+  height: 1px;
+  margin: 6px 8px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.prism-sb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(241, 243, 249, 0.94);
+  font: 500 13.5px/1.2 inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.prism-sb-row:hover {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.prism-sb-row-toggle {
+  cursor: default;
+}
+
+.prism-sb-row-toggle:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.prism-sb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.prism-sb-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(168, 175, 190, 0.88);
+  font-size: 13px;
+  font-weight: 450;
+}
+
+.prism-sb-chev {
+  flex: none;
+  opacity: 0.72;
+}
+
+.prism-sb-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(180, 187, 202, 0.86);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-style: normal;
+  cursor: help;
+}
+
+.prism-sb-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.prism-sb-switch[aria-checked="true"] {
+  background: var(--pr-accent, #4d6bfe);
+  border-color: color-mix(in srgb, var(--pr-accent, #4d6bfe) 70%, #ffffff 30%);
+}
+
+.prism-sb-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(235, 239, 248, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transform: translateX(0);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prism-sb-switch[aria-checked="true"] .prism-sb-thumb {
+  transform: translateX(14px);
+  background: #ffffff;
+}
+
+.prism-sb-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 6px 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.prism-sb-subitem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(218, 224, 236, 0.88);
+  font: 500 12.5px/1 inherit;
+  cursor: pointer;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.prism-sb-subitem:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.prism-sb-subitem.is-selected {
+  background: color-mix(in srgb, var(--pr-accent, #4d6bfe) 18%, transparent);
+  color: #ffffff;
+}
+
+.prism-sb-check {
+  color: var(--pr-accent, #7da2ff);
+  font-weight: 700;
+}
+
+.prism-sb-adv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.prism-sb-mark-read {
+  color: rgba(186, 194, 210, 0.88);
+}
+
+.prism-sb-mark-read:hover {
+  color: #ffffff;
+}
+
+/* Light theme adaptation */
+html[data-ag-cs-theme="light"] .prism-sb-popover {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.16);
+}
+html[data-ag-cs-theme="light"] .prism-sb-sep { background: rgba(15, 23, 42, 0.08); }
+html[data-ag-cs-theme="light"] .prism-sb-row { color: #0f172a; }
+html[data-ag-cs-theme="light"] .prism-sb-row:hover { background: rgba(15, 23, 42, 0.055); }
+html[data-ag-cs-theme="light"] .prism-sb-value { color: #64748b; }
+html[data-ag-cs-theme="light"] .prism-sb-sublist { background: rgba(15, 23, 42, 0.035); border-color: rgba(15, 23, 42, 0.07); }
+html[data-ag-cs-theme="light"] .prism-sb-subitem { color: #334155; }
+html[data-ag-cs-theme="light"] .prism-sb-subitem.is-selected { color: #1d4ed8; }
+html[data-ag-cs-theme="light"] .prism-sb-switch { border-color: rgba(15, 23, 42, 0.16); background: rgba(15, 23, 42, 0.10); }
+
+/* Sidebar live view effects driven by data attributes */
+[data-sidebar-scrollport] [data-row-key^="session:"][data-prism-sb-hidden] {
+  display: none !important;
+}
+
+/* Subtitle = hidden */
+html[data-prism-sb-subtitle="hidden"] [data-sidebar-scrollport] [data-row-key^="session:"] [class*="rowResting" i],
+html[data-prism-sb-subtitle="hidden"] [data-sidebar-scrollport] [data-row-key^="session:"] [class*="time" i] {
+  display: none !important;
+}
+
+/* Decoration = minimal (hide leading status dots/icons) */
+html[data-prism-sb-deco="minimal"] [data-sidebar-scrollport] [data-row-key^="session:"] > span:first-child {
+  display: none !important;
+}
+
+/* Decoration = glow (highlight active/running sessions with soft aurora accent) */
+html[data-prism-sb-deco="glow"] [data-sidebar-scrollport] [data-row-key^="session:"][data-prism-sb-active] {
+  box-shadow: inset 2px 0 0 var(--pr-accent, #4d6bfe), inset 0 0 18px color-mix(in srgb, var(--pr-accent, #4d6bfe) 12%, transparent);
+}
+
+/* Mark all read hides status/unread indicator dots on marked rows */
+[data-sidebar-scrollport] [data-row-key^="session:"][data-prism-sb-read] [class*="dot" i] {
+  opacity: 0 !important;
+}
+
+/* Auto-pin: promote active/unread rows to top within flex session lists */
+html[data-prism-sb-autopin="1"] [data-sidebar-scrollport] [data-row-key^="session:"][data-prism-sb-promoted] {
+  order: -1;
+}
+
+/* Toast notification */
+.prism-sb-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(22, 24, 30, 0.94);
+  color: #f4f4f6;
+  font: 500 12.5px/1.2 var(--font-sans, system-ui, sans-serif);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.prism-sb-toast.is-out {
+  opacity: 0;
+  transform: translateX(-50%) translateY(5px);
+}

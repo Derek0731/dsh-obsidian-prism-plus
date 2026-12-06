@@ -213,7 +213,7 @@ for (const [name, file, globalExport] of [
   vendors.push('const ' + name + ' = ((globalThis) => { const module = {exports:{}};\n' + source +
     '\nreturn ' + (globalExport ? 'globalThis.' + globalExport : 'module.exports') + '; })(Object.create(window));');
 }
-const files = ['state','frame-clock','glyph-weave','aurora-border','horizon','conversation','shell','studio-home','chat-space','inspector','outline-rail','controls','composer','snow','sound','pet-hop','model-menu','panel-stage','panel','client'];
+const files = ['state','frame-clock','glyph-weave','aurora-border','horizon','conversation','shell','studio-home','chat-space','inspector','outline-rail','controls','composer','snow','sound','sidebar-manager','pet-hop','model-menu','panel-stage','panel','client'];
 const modules = await Promise.all(files.map(k => read('src/' + k + '.js')));
 const css = [
   (await read('vendor/style.css')).replaceAll('.theme-light','.prism-light-body').replaceAll('.agy-user-bubble)', '.agy-user-bubble,[data-message-bubble])')
@@ -221,7 +221,7 @@ const css = [
     .replace('.xterm,.xterm-rows,',''),
   await read('vendor/studio-tokens.css'), await read('vendor/studio-dashboard.css'),
   (await read('vendor/sidebar-studio.css')).replaceAll('html[data-theme="light"]','html[data-ag-cs-theme="light"]'),
-  ...await Promise.all(['prism','shell','studio-home','chat-space','inspector','outline-rail','composer','snow','model-menu','panel'].map(k=>read('src/'+k+'.css'))),
+  ...await Promise.all(['prism','shell','studio-home','chat-space','inspector','outline-rail','composer','snow','sidebar-manager','model-menu','panel'].map(k=>read('src/'+k+'.css'))),
 ].join('\n');
 const bundle = ['// Independent DSH adaptation, modified 2026-12-05. Upstream Obsidian Prism by RMvdesi and contributors. GPL-3.0-only. See NOTICE and THIRD_PARTY_NOTICES.md.',
   'window.__ModuleLoader__.load({id:"dsh-obsidian-prism",factory(require){',
